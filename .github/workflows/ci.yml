@@ -1,0 +1,52 @@
+name: CI
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Format, vet, unit tests and real E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check gofmt
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "以下文件没有通过 gofmt，请运行 gofmt -w . 后重新提交：" >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+
+      - name: Check shell script syntax
+        shell: bash
+        run: bash -n scripts/smoke.sh
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Unit and API tests with race detector
+        run: go test -race -count=1 ./...
+
+      - name: Real three-node E2E
+        timeout-minutes: 5
+        run: go test -count=1 -tags=e2e ./tests/e2e -run '^TestRealThreeNodeCluster$' -v -timeout 2m

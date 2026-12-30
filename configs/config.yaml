@@ -1,0 +1,41 @@
+# Landlady 单节点配置示例。
+# 未写出的字段自动使用内置默认值；未知字段、写错的字段名或数字时长会启动失败。
+# 这里监听回环地址，适合在本机第一次试用。需要鉴权时设置 LANDLADY_API_TOKEN。
+node_id: landlady-1
+data_dir: ./data
+
+raft:
+  bind_address: 127.0.0.1:7946
+  advertise_address: 127.0.0.1:7946 # 其他 Raft 成员必须能访问这个地址
+  bootstrap: true                  # 仅在本地没有 Raft 状态时初始化集群
+  # 单节点可省略 bootstrap_members；省略时由 node_id + advertise_address 组成。
+
+  # 以下均为默认值；生产环境调优前请先阅读 hashicorp/raft 的时序要求。
+  heartbeat_timeout: 1s
+  election_timeout: 1s
+  leader_lease_timeout: 500ms
+  commit_timeout: 50ms
+  snapshot_interval: 2m
+  snapshot_threshold: 8192
+  trailing_logs: 10240
+  snapshot_retain: 3
+  apply_timeout: 5s
+  read_timeout: 3s
+
+api:
+  listen_address: 127.0.0.1:8080
+  # token 不要提交进版本库，优先用环境变量 LANDLADY_API_TOKEN。
+  # 只监听回环地址时可不设置；非回环地址却不设 token 会打印安全警告。
+  # token: replace-with-a-long-random-token
+
+health:
+  sweep_interval: 1s        # leader 检查哪些探针已到期的频率
+  default_interval: 15s     # 节点未指定 interval_seconds 时的探测周期
+  default_timeout: 2s       # 节点未指定 timeout_seconds 时的单次超时
+  max_concurrent_checks: 16
+
+logging:
+  level: info               # debug / info / warn / error
+  format: console           # console：给人看；json：给日志采集器看
+  output: stdout            # stdout / stderr / 文件路径
+  add_source: false         # true 时附带源码位置，排障用

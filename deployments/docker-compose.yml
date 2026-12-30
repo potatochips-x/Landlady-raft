@@ -1,0 +1,89 @@
+# 本地三节点演示。先阅读 README 的“三节点快速开始”。
+# 运行目录：仓库根目录
+#   docker compose -f deployments/docker-compose.yml --env-file deployments/.env up -d --build
+#
+# 三个服务同时承担初始投票成员，使用同一个初始成员表，不能各自使用不同的成员表。
+# Raft 端口只在 Compose 内网开放；管理接口只发布到宿主机的 127.0.0.1。
+name: landlady
+
+x-landlady-base: &landlady-base
+  image: landlady:local
+  build:
+    context: ..
+    dockerfile: deployments/Dockerfile
+    args:
+      VERSION: ${LANDLADY_VERSION:-dev}
+  restart: unless-stopped
+  stop_grace_period: 20s
+  healthcheck:
+    test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/readyz || exit 1"]
+    interval: 5s
+    timeout: 3s
+    start_period: 10s
+    retries: 10
+  networks:
+    - landlady
+
+services:
+  landlady-1:
+    <<: *landlady-base
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      LANDLADY_NODE_ID: landlady-1
+      LANDLADY_DATA_DIR: /var/lib/landlady/data
+      LANDLADY_RAFT_BIND: 0.0.0.0:7946
+      LANDLADY_RAFT_ADVERTISE: landlady-1:7946
+      LANDLADY_RAFT_BOOTSTRAP: "true"
+      LANDLADY_BOOTSTRAP_MEMBERS: landlady-1=landlady-1:7946,landlady-2=landlady-2:7946,landlady-3=landlady-3:7946
+      LANDLADY_API_LISTEN: 0.0.0.0:8080
+      LANDLADY_API_TOKEN: ${LANDLADY_API_TOKEN:?请先把 deployments/.env.example 复制为 deployments/.env 并设置 LANDLADY_API_TOKEN}
+      LANDLADY_LOG_LEVEL: ${LANDLADY_LOG_LEVEL:-info}
+      LANDLADY_LOG_FORMAT: json
+    volumes:
+      - landlady-1-data:/var/lib/landlady
+
+  landlady-2:
+    <<: *landlady-base
+    ports:
+      - "127.0.0.1:8082:8080"
+    environment:
+      LANDLADY_NODE_ID: landlady-2
+      LANDLADY_DATA_DIR: /var/lib/landlady/data
+      LANDLADY_RAFT_BIND: 0.0.0.0:7946
+      LANDLADY_RAFT_ADVERTISE: landlady-2:7946
+      LANDLADY_RAFT_BOOTSTRAP: "true"
+      LANDLADY_BOOTSTRAP_MEMBERS: landlady-1=landlady-1:7946,landlady-2=landlady-2:7946,landlady-3=landlady-3:7946
+      LANDLADY_API_LISTEN: 0.0.0.0:8080
+      LANDLADY_API_TOKEN: ${LANDLADY_API_TOKEN:?请先把 deployments/.env.example 复制为 deployments/.env 并设置 LANDLADY_API_TOKEN}
+      LANDLADY_LOG_LEVEL: ${LANDLADY_LOG_LEVEL:-info}
+      LANDLADY_LOG_FORMAT: json
+    volumes:
+      - landlady-2-data:/var/lib/landlady
+
+  landlady-3:
+    <<: *landlady-base
+    ports:
+      - "127.0.0.1:8083:8080"
+    environment:
+      LANDLADY_NODE_ID: landlady-3
+      LANDLADY_DATA_DIR: /var/lib/landlady/data
+      LANDLADY_RAFT_BIND: 0.0.0.0:7946
+      LANDLADY_RAFT_ADVERTISE: landlady-3:7946
+      LANDLADY_RAFT_BOOTSTRAP: "true"
+      LANDLADY_BOOTSTRAP_MEMBERS: landlady-1=landlady-1:7946,landlady-2=landlady-2:7946,landlady-3=landlady-3:7946
+      LANDLADY_API_LISTEN: 0.0.0.0:8080
+      LANDLADY_API_TOKEN: ${LANDLADY_API_TOKEN:?请先把 deployments/.env.example 复制为 deployments/.env 并设置 LANDLADY_API_TOKEN}
+      LANDLADY_LOG_LEVEL: ${LANDLADY_LOG_LEVEL:-info}
+      LANDLADY_LOG_FORMAT: json
+    volumes:
+      - landlady-3-data:/var/lib/landlady
+
+networks:
+  landlady:
+    driver: bridge
+
+volumes:
+  landlady-1-data:
+  landlady-2-data:
+  landlady-3-data:

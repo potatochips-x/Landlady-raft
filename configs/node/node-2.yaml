@@ -1,0 +1,22 @@
+# 本机三节点演示的第二个节点。三个节点的 bootstrap_members 必须完全一致。
+node_id: node-2
+data_dir: ./data/node-2
+
+raft:
+  bind_address: 127.0.0.1:7947
+  advertise_address: 127.0.0.1:7947
+  bootstrap: true
+  bootstrap_members:
+    - id: node-1
+      raft_address: 127.0.0.1:7946
+    - id: node-2
+      raft_address: 127.0.0.1:7947
+    - id: node-3
+      raft_address: 127.0.0.1:7948
+
+api:
+  listen_address: 127.0.0.1:8082
+
+logging:
+  level: info
+  format: console

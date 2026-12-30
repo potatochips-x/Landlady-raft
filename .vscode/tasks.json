@@ -1,0 +1,75 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Go: build",
+      "type": "process",
+      "command": "go",
+      "args": [
+        "build",
+        "./..."
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$go"
+      ]
+    },
+    {
+      "label": "Go: unit tests",
+      "type": "process",
+      "command": "go",
+      "args": [
+        "test",
+        "-count=1",
+        "./..."
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$go"
+      ]
+    },
+    {
+      "label": "Go: E2E real 3-node",
+      "type": "process",
+      "command": "go",
+      "args": [
+        "test",
+        "-count=1",
+        "-tags=e2e",
+        "./tests/e2e",
+        "-run",
+        "^TestRealThreeNodeCluster$",
+        "-v",
+        "-timeout",
+        "2m"
+      ],
+      "group": "test",
+      "problemMatcher": [
+        "$go"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Go: vet",
+      "type": "process",
+      "command": "go",
+      "args": [
+        "vet",
+        "./..."
+      ],
+      "problemMatcher": [
+        "$go"
+      ]
+    }
+  ]
+}

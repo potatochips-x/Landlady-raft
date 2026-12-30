@@ -1,0 +1,19 @@
+# 动态扩容示例：全新的第 4 个节点，先启动它，再在 leader 上调用成员新增 API。
+# 它不在初始成员表里，所以必须 bootstrap: false，不能自行创建一个集群。
+# 在仓库根目录启动：
+#   .\bin\landlady.exe -config configs\node\node-4.yaml
+# 加入后，用 GET http://127.0.0.1:8084/api/v1/cluster/status 观察它追平日志。
+node_id: node-4
+data_dir: ./data/node-4
+
+raft:
+  bind_address: 127.0.0.1:7949
+  advertise_address: 127.0.0.1:7949
+  bootstrap: false
+
+api:
+  listen_address: 127.0.0.1:8084
+
+logging:
+  level: info
+  format: console

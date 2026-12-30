@@ -1,0 +1,22 @@
+# 本机三节点演示的第三个节点。不要和单节点配置同时使用默认的 7946 端口。
+node_id: node-3
+data_dir: ./data/node-3
+
+raft:
+  bind_address: 127.0.0.1:7948
+  advertise_address: 127.0.0.1:7948
+  bootstrap: true
+  bootstrap_members:
+    - id: node-1
+      raft_address: 127.0.0.1:7946
+    - id: node-2
+      raft_address: 127.0.0.1:7947
+    - id: node-3
+      raft_address: 127.0.0.1:7948
+
+api:
+  listen_address: 127.0.0.1:8083
+
+logging:
+  level: info
+  format: console

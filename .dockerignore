@@ -1,0 +1,13 @@
+.git
+.github
+.vscode
+bin
+data
+coverage*
+*.exe
+*.log
+.env
+deployments/.env
+configs
+scripts
+tests
